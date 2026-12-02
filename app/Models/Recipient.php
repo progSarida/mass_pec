@@ -231,6 +231,28 @@ class Recipient extends Model
         return $this->hasMany(RegistryReceiver::class);
     }
 
+    /**
+     * Normalizza la descrizione per la colonna description_search (unique).
+     * Usata sia nel saving del modello sia nei controlli di duplicato nei form,
+     * così che la validazione coincida con il vincolo sul DB.
+     */
+    public static function normalizeDescription(?string $value): string
+    {
+        return str($value ?? '')
+            // Converte le vocali accentate (e altri caratteri speciali) in ASCII
+            ->ascii()
+            // Rimuove i caratteri speciali richiesti (. " ' ( ) )
+            ->replace(['.', '"', "'", '(', ')'], '')
+            // Sostituisco '/' e '-' con spazio
+            ->replace(['/', '-'], ' ')
+            // Rimuove spazi doppi e spazi ai bordi
+            ->squish()
+            ->trim()
+            // Converte tutto in minuscolo
+            ->lower()
+            ->toString();
+    }
+
     protected static function booted()
     {
         static::creating(function ($recipient) {
@@ -247,18 +269,7 @@ class Recipient extends Model
 
         static::saving(function ($recipient) {
             if ($recipient->description) {
-                $search = str($recipient->description)
-                    // Converte le vocali accentate (e altri caratteri speciali) in ASCII
-                    ->ascii()
-                    // Rimuove i caratteri speciali richiesti (. " ' ( ) )
-                    ->replace(['.', '"', "'", '(', ')'], '')
-                    // Sostituisco '/' e '-' con spazio
-                    ->replace(['/', '-'], ' ')
-                    // Rimuove spazi doppi e spazi ai bordi
-                    ->squish()
-                    ->trim()
-                    // Converte tutto in minuscolo
-                    ->lower();
+                $search = static::normalizeDescription($recipient->description);
 Log::info("Nuova colonna ricerca: {$search}");
                 $recipient->description_search = $search;
             }

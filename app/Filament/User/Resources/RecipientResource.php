@@ -61,7 +61,7 @@ class RecipientResource extends Resource
                             return;
                         }
 
-                        $normalized = str($state)->trim()->squish()->lower()->toString();
+                        $normalized = Recipient::normalizeDescription($state);
 
                         $existing = Recipient::where('description_search', $normalized)
                             ->when($record, fn($q) => $q->where('id', '!=', $record?->id))
@@ -153,7 +153,7 @@ class RecipientResource extends Resource
                     ->rules([
                         fn ($get, $record) => function (string $attribute, $value, $fail) use ($record) {
                             // 1. Normalizziamo l'input attuale
-                            $normalized = str($value)->trim()->squish()->lower()->toString();
+                            $normalized = Recipient::normalizeDescription($value);
 
                             // 2. Query personalizzata sulla colonna description_search
                             $exists = Recipient::where('description_search', $normalized)
@@ -420,13 +420,7 @@ class RecipientResource extends Resource
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         // Applico la stessa logica di pulizia che usi nel boot del modello
                         // per rendere la ricerca coerente con 'description_search'
-                        $cleanedSearch = str($search)
-                            ->ascii()
-                            ->replace(['.', '"', "'", '(', ')'], '')
-                            ->replace(['/', '-'], ' ')
-                            ->squish()
-                            ->trim()
-                            ->lower();
+                        $cleanedSearch = Recipient::normalizeDescription($search);
 
                         return $query->where(function (Builder $q) use ($search, $cleanedSearch) {
                             $q->where('description_search', 'like', "%{$cleanedSearch}%")
@@ -610,7 +604,7 @@ class RecipientResource extends Resource
                             return;
                         }
 
-                        $normalized = str($state)->trim()->squish()->lower()->toString();
+                        $normalized = Recipient::normalizeDescription($state);
 
                         $existing = Recipient::where('description_search', $normalized)
                             ->when($record, fn($q) => $q->where('id', '!=', $record?->id))
@@ -666,7 +660,7 @@ class RecipientResource extends Resource
                     ->rules([
                         fn ($get, $record) => function (string $attribute, $value, $fail) use ($record) {
                             // 1. Normalizziamo l'input attuale
-                            $normalized = str($value)->trim()->squish()->lower()->toString();
+                            $normalized = Recipient::normalizeDescription($value);
 
                             // 2. Query personalizzata sulla colonna description_search
                             $exists = Recipient::where('description_search', $normalized)
