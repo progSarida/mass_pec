@@ -414,21 +414,31 @@ class RecipientResource extends Resource
     {
         return $table
             ->defaultPaginationPageOption(10)
+            ->searchPlaceholder('Cerca descrizione (* per email)')
             ->columns([
                 TextColumn::make('description')
                     ->label('🔍 Descrizione')
                     ->searchable(query: function (Builder $query, string $search): Builder {
-                        // Applico la stessa logica di pulizia che usi nel boot del modello
-                        // per rendere la ricerca coerente con 'description_search'
+                        $search = trim($search);
+
+                        // Se inizia con '*' la ricerca è fatta sugli indirizzi email associati
+                        if (str_starts_with($search, '*')) {
+                            $emailSearch = trim(substr($search, 1));
+
+                            // Solo '*' senza altro testo: nessun filtro
+                            if ($emailSearch === '') {
+                                return $query;
+                            }
+
+                            return $query->whereHas('emails', function (Builder $q) use ($emailSearch) {
+                                $q->where('email', 'like', "%{$emailSearch}%");
+                            });
+                        }
+
+                        // Altrimenti ricerca sulla descrizione, normalizzata come 'description_search'
                         $cleanedSearch = Recipient::normalizeDescription($search);
 
-                        return $query->where(function (Builder $q) use ($search, $cleanedSearch) {
-                            $q->where('description_search', 'like', "%{$cleanedSearch}%")
-                            // Cerchiamo nella relazione corretta: 'emails' (non 'receivers')
-                            ->orWhereHas('emails', function ($q) use ($search) {
-                                $q->where('email', 'like', "%{$search}%");
-                            });
-                        });
+                        return $query->where('description_search', 'like', "%{$cleanedSearch}%");
                     }),
                 TextColumn::make('adminType.name')
                     ->label('Tipo interlocutore'),
