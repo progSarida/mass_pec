@@ -57,6 +57,7 @@ class SendRegistryEmailJob implements ShouldQueue
             $mailerName = "dynamic_smtp";
 
             Config::set("mail.mailers.{$mailerName}", $account->getSmtpMailerConfig());
+            Mail::purge($mailerName);                                                               // il worker è long-running: scarto il mailer in cache, altrimenti userebbe le credenziali di un invio precedente
 
             $attachments = $registryEmailService->prepareAttachments($registry);
 

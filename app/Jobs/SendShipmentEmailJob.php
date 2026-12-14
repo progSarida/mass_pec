@@ -143,6 +143,7 @@ class SendShipmentEmailJob implements ShouldQueue
             'auth_mode' => null,
         ]);
 
+        Mail::purge($mailerName);                                                                   // il worker è long-running: scarto il mailer in cache, altrimenti userebbe le credenziali di un invio precedente
     }
 
     /**

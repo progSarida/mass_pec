@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\User\Resources\RecipientResource\Pages\ListRecipients;
 use App\Http\Middleware\CheckDbSession;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -14,6 +15,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
+use Filament\Tables\View\TablesRenderHook;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -74,6 +76,12 @@ class UserPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::TOPBAR_END,
                 fn (): string => view('filament.topbar.ticket-button')->render()
+            )
+            // Campo di ricerca più largo nell'elenco Interlocutori (placeholder lungo)
+            ->renderHook(
+                TablesRenderHook::TOOLBAR_SEARCH_BEFORE,
+                fn (): string => '<style>@media (min-width: 640px) { .fi-ta-search-field { width: 20rem; } }</style>',
+                scopes: ListRecipients::class,
             )
             ->userMenuItems([
                 MenuItem::make()

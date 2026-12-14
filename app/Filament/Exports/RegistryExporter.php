@@ -141,13 +141,15 @@ class RegistryExporter extends Exporter
                         case 'shipment':
                             return '';
                         default:
-                            [$sent, $accepted, $delivered] = explode(',', $stato);                                              // inviate, accettate, consegnate
+                            [$sent, $accepted, $delivered, $notDelivered] = explode(',', $stato);                               // inviate, accettate, consegnate, non consegnate
                             $count = $record->registryReceivers()->count();                                                     // numero destinatari
 
                             if($sent == 0) return 'Non inviata';                                                                // nessuna mail inviata
 
                             if($sent == $count) {                                                                               // tutte le mail inviate
                                 if($sent == $delivered) return 'Consegnata';                                                    // numero inviate = numero consegnate
+                                else if($notDelivered == $sent) return 'Non consegnata';                                        // nessuna mail consegnata
+                                else if($notDelivered > 0) return 'Parzialmente consegnata';                                    // almeno una mail non consegnata
                                 else if($sent == $accepted) return 'Accettata';                                                 // numero inviate = numero accettate
                                 else return 'Parzialmente consegnata';                                                          // numero accettate < numero inviate => errore invio
                             }
@@ -212,7 +214,8 @@ class RegistryExporter extends Exporter
         $sent = 0;
         $accepted = 0;
         $delivered = 0;
-        foreach($registry->registryReceivers as $receiver){          
+        $notDelivered = 0;
+        foreach($registry->registryReceivers as $receiver){
             if ($receiver->pec_status == PecStatus::ACCEPTED) {
                 $sent++;
                 $accepted++;
@@ -221,12 +224,13 @@ class RegistryExporter extends Exporter
                 $delivered++;
             } else if ($receiver->pec_status == PecStatus::NOT_DELIVERED) {
                 $sent++;
+                $notDelivered++;
             } else if ($receiver->message_id) {
                 $sent++;
             }
         }
-        // Restituisci una stringa invece di un array
-        $report = "{$sent},{$accepted},{$delivered}";
+        // Restituisci una stringa invece di un array: inviate, accettate, consegnate, non consegnate
+        $report = "{$sent},{$accepted},{$delivered},{$notDelivered}";
         return $report;
     }
 

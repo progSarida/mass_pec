@@ -1140,13 +1140,14 @@ class RegistryResource extends Resource
                                 return 'heroicon-o-check-circle';
                                 break;
                             default:
-                                [$sent, $accepted, $delivered] = explode(',', $state);                                              // inviate, accettate, consegnate
+                                [$sent, $accepted, $delivered, $notDelivered] = explode(',', $state);                               // inviate, accettate, consegnate, non consegnate
                                 $count = $record->registryReceivers()->count();                                                     // numero destinatari
 
                                 if($sent == 0) return 'heroicon-o-envelope';                                                        // nessuna mail inviata
 
                                 if($sent == $count) {                                                                               // tutte le mail inviate
                                     if($sent == $delivered) return 'heroicon-o-check-circle';                                       // numero inviate = numero consegnate
+                                    else if($notDelivered > 0) return 'heroicon-o-exclamation-triangle';                            // almeno una mail non consegnata
                                     else if($sent == $accepted) return 'heroicon-o-clock';                                          // numero inviate = numero accettate
                                     else return 'heroicon-o-exclamation-triangle';                                                  // numero accettate < numero inviate => errore invio
                                 }
@@ -1168,13 +1169,14 @@ class RegistryResource extends Resource
                                 return 'success';
                                 break;
                             default:
-                                [$sent, $accepted, $delivered] = explode(',', $state);
+                                [$sent, $accepted, $delivered, $notDelivered] = explode(',', $state);
                                 $count = $record->registryReceivers()->count();
 
                                 if($sent == 0) return 'danger';
 
                                 if($sent == $count) {                                                                               // tutte le mail inviate
                                     if($sent == $delivered) return 'success';                                                       // numero inviate = numero consegnate
+                                    else if($notDelivered > 0) return 'warning';                                                    // almeno una mail non consegnata
                                     else if($sent == $accepted) return 'success';                                                   // numero inviate = numero accettate
                                     else return 'warning';                                                                          // numero accettate < numero inviate => errore invio
                                 }
@@ -1192,7 +1194,7 @@ class RegistryResource extends Resource
                                 return 'Protocollata';
                                 break;
                             default:
-                                [$sent, $accepted, $delivered] = explode(',', $state);
+                                [$sent, $accepted, $delivered, $notDelivered] = explode(',', $state);
                                 $count = $record->registryReceivers()->count();
 
                                 if($sent == 0) return 'Non inviata';
@@ -1201,7 +1203,8 @@ class RegistryResource extends Resource
 
                                 $tooltip = $sent == 1 ? "1 inviata" : "{$sent} inviate";
                                 // $tooltip .= $accepted == 1 ? ", 1 accetatta" : ", {$accepted} accettate";
-                                $tooltip .= $delivered == 1 ? " e 1 consegnata" : " e {$delivered} consegnate";
+                                $tooltip .= $delivered == 1 ? ", 1 consegnata" : ", {$delivered} consegnate";
+                                $tooltip .= $notDelivered == 1 ? " e 1 non consegnata" : " e {$notDelivered} non consegnate";
 
                                 $tooltip .= " su {$count} destinatari";
 
@@ -2125,6 +2128,7 @@ class RegistryResource extends Resource
         $sent = 0;
         $accepted = 0;
         $delivered = 0;
+        $notDelivered = 0;
 
         foreach($registry->registryReceivers as $receiver){
             // Log::info("{$receiver->id}: {$receiver->pec_status->getLabel()}");
@@ -2140,6 +2144,7 @@ class RegistryResource extends Resource
             } else if ($receiver->pec_status == PecStatus::NOT_DELIVERED) {
                 $sent++;
                 $accepted++;
+                $notDelivered++;
             } else if ($receiver->message_id) {
                 $sent++;
             }
@@ -2147,8 +2152,8 @@ class RegistryResource extends Resource
 
         // Log::info("Inviati: {$sent} - Consegnati: {$delivered} ---------------------------------------");
 
-        // Restituisci una stringa invece di un array
-        $report = "{$sent},{$accepted},{$delivered}";
+        // Restituisci una stringa invece di un array: inviate, accettate, consegnate, non consegnate
+        $report = "{$sent},{$accepted},{$delivered},{$notDelivered}";
 
         self::$receiptsCache[$cacheKey] = $report;
         return $report;
