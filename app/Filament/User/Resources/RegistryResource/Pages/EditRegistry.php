@@ -45,9 +45,13 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use setasign\Fpdi\Fpdi;
+use App\Filament\Support\ScrollsFilteredNavigation;
 
 class EditRegistry extends EditRecord
 {
+    // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = RegistryResource::class;
 
     protected ?array $pendingReceiverKeys = null;
@@ -60,10 +64,10 @@ class EditRegistry extends EditRecord
     protected function getHeaderActions(): array
     {
         $currentRegistry = $this->record;
-        $previousNRegistry = Registry::where('protocol_number', '<', $currentRegistry->protocol_number)->orderBy('protocol_number', 'desc')->first();
-        $nextNRegistry = Registry::where('protocol_number', '>', $currentRegistry->protocol_number)->orderBy('protocol_number', 'asc')->first();
-        $previousIRegistry = Registry::where('flow_type', $currentRegistry->flow_type)->where('flow_index', '<', $currentRegistry->flow_index)->orderBy('flow_index', 'desc')->first();
-        $nextIRegistry = Registry::where('flow_type', $currentRegistry->flow_type)->where('flow_index', '>', $currentRegistry->flow_index)->orderBy('flow_index', 'asc')->first();
+        $previousNRegistry = $this->filteredNavigationQuery()->where('protocol_number', '<', $currentRegistry->protocol_number)->orderBy('protocol_number', 'desc')->first();
+        $nextNRegistry = $this->filteredNavigationQuery()->where('protocol_number', '>', $currentRegistry->protocol_number)->orderBy('protocol_number', 'asc')->first();
+        $previousIRegistry = $this->filteredNavigationQuery()->where('flow_type', $currentRegistry->flow_type)->where('flow_index', '<', $currentRegistry->flow_index)->orderBy('flow_index', 'desc')->first();
+        $nextIRegistry = $this->filteredNavigationQuery()->where('flow_type', $currentRegistry->flow_type)->where('flow_index', '>', $currentRegistry->flow_index)->orderBy('flow_index', 'asc')->first();
 
         return [
             // Scorrimento protocollo
@@ -876,7 +880,8 @@ class EditRegistry extends EditRecord
                                     ])
                                 )
                                 ->setPaper('A4', 'portrait')
-                                ->stream();
+                                // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                ->output();
                             }, "{$record->protocol_number}_contenuto_protocollo.pdf");
                     }),
                 // Actions\Action::make('link')

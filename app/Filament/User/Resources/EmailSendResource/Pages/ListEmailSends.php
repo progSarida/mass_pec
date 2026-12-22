@@ -55,7 +55,8 @@ class ListEmailSends extends ListRecords
                                 ])
                             )
                                 ->setPaper('A4', 'landscape')
-                                ->stream();
+                                // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                ->output();
                         }, "Elenco email.pdf");
                 }),
         ];

@@ -10,9 +10,13 @@ use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\MaxWidth;
 use Illuminate\Support\Facades\Blade;
+use App\Filament\Support\SavesFilteredNavigation;
 
 class ListShipments extends ListRecords
 {
+    // salva gli ID filtrati per lo scorrimento dalle pagine di dettaglio [Ticket 182, 184]
+    use SavesFilteredNavigation;
+
     protected static string $resource = ShipmentResource::class;
 
     protected function getHeaderActions(): array
@@ -54,7 +58,8 @@ class ListShipments extends ListRecords
                                 ])
                             )
                                 ->setPaper('A4', 'landscape')
-                                ->stream();
+                                // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                ->output();
                         }, "Elenco spedizioni.pdf");
                 }),
         ];

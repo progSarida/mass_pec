@@ -13,9 +13,13 @@ use Filament\Support\Colors\Color;
 use Filament\Support\Enums\MaxWidth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
+use App\Filament\Support\SavesFilteredNavigation;
 
 class ListRecipients extends ListRecords
 {
+    // salva gli ID filtrati per lo scorrimento dalle pagine di dettaglio [Ticket 182, 184]
+    use SavesFilteredNavigation;
+
     protected static string $resource = RecipientResource::class;
 
     protected function getHeaderActions(): array
@@ -59,7 +63,8 @@ class ListRecipients extends ListRecords
                                 ])
                             )
                                 ->setPaper('A4', 'landscape')
-                                ->stream();
+                                // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                ->output();
                         }, "Elenco interlocutori.pdf");
                 }),
             ExportAction::make('esporta')

@@ -7,9 +7,13 @@ use App\Models\Recipient;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
+use App\Filament\Support\ScrollsFilteredNavigation;
 
 class ViewRecipient extends ViewRecord
 {
+    // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = RecipientResource::class;
 
     public function getTitle(): string | Htmlable
@@ -21,13 +25,13 @@ class ViewRecipient extends ViewRecord
     protected function getHeaderActions(): array
     {
         $currentRecipient = $this->record;
-        $previousDRecipient = Recipient::where('description', '<', $currentRecipient->description)->orderBy('description', 'desc')->first();
-        $nextDRecipient = Recipient::where('description', '>', $currentRecipient->description)->orderBy('description', 'asc')->first();
-        $previousPRecipient = Recipient::whereHas('city', function ($query) use ($currentRecipient) {
+        $previousDRecipient = $this->filteredNavigationQuery()->where('description', '<', $currentRecipient->description)->orderBy('description', 'desc')->first();
+        $nextDRecipient = $this->filteredNavigationQuery()->where('description', '>', $currentRecipient->description)->orderBy('description', 'asc')->first();
+        $previousPRecipient = $this->filteredNavigationQuery()->whereHas('city', function ($query) use ($currentRecipient) {
             $query->where('province_id', $currentRecipient->city?->province_id);
         })
         ->where('id', '<', $currentRecipient->id)->orderBy('id', 'desc')->first();
-        $nextPRecipient = Recipient::whereHas('city', function ($query) use ($currentRecipient) {
+        $nextPRecipient = $this->filteredNavigationQuery()->whereHas('city', function ($query) use ($currentRecipient) {
             $query->where('province_id', $currentRecipient->city?->province_id);
         })
         ->where('id', '>', $currentRecipient->id)->orderBy('id', 'asc')->first();

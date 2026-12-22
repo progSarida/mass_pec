@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
+use App\Filament\Support\SearchLabel;
 
 class ArchivedEmailResource extends Resource
 {
@@ -267,7 +268,7 @@ class ArchivedEmailResource extends Resource
                 //     ->sortable(),
 
                 TextColumn::make('sender_info') // Usa un nome descrittivo
-                    ->label('🔍 Mittente')
+                    ->label(SearchLabel::make('Mittente'))
                     ->state(function ($record): string {
                         // Usiamo state() invece di formatStateUsing se la colonna non esiste nel DB
                         if ($record->sender_id && $record->sender) {
@@ -295,7 +296,7 @@ class ArchivedEmailResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: false),
 
                 TextColumn::make('receivers')
-                    ->label('🔍 Destinatari')
+                    ->label(SearchLabel::make('Destinatari'))
                     ->state(fn ($record) => $record?->archivedReceivers?->count() ?? 0)
                     ->formatStateUsing(function ($state) {
                         if ($state === 0) return '';
@@ -333,7 +334,7 @@ class ArchivedEmailResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: false),
 
                 TextColumn::make('subject')
-                    ->label('🔍 Oggetto')
+                    ->label(SearchLabel::make('Oggetto'))
                     ->searchable()
                     ->limit(28)
                     ->tooltip(fn ($record) => $record?->subject)

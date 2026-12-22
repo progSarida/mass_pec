@@ -11,9 +11,13 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Colors\Color;
 use Illuminate\Support\Facades\Blade;
+use App\Filament\Support\ScrollsFilteredNavigation;
 
 class ViewSendEmail extends ViewRecord
 {
+    // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = SendEmailResource::class;
 
     public function getTitle(): string
@@ -25,13 +29,13 @@ class ViewSendEmail extends ViewRecord
     {
         $currentSendEmail = $this->record;
         // --- Navigazione per Data Creazione (solitamente non è null, ma per sicurezza...) ---
-        $previousCSendEmail = SendEmail::where('create_date', '<', $currentSendEmail->create_date)
+        $previousCSendEmail = $this->filteredNavigationQuery()->where('create_date', '<', $currentSendEmail->create_date)
             ->orWhere(function ($query) use ($currentSendEmail) {
                 $query->where('create_date', $currentSendEmail->create_date)
                     ->where('id', '<', $currentSendEmail->id);
             })
             ->orderBy('create_date', 'desc')->orderBy('id', 'desc')->first();
-        $nextCSendEmail = SendEmail::where('create_date', '>', $currentSendEmail->create_date)
+        $nextCSendEmail = $this->filteredNavigationQuery()->where('create_date', '>', $currentSendEmail->create_date)
             ->orWhere(function ($query) use ($currentSendEmail) {
                 $query->where('create_date', $currentSendEmail->create_date)
                     ->where('id', '>', $currentSendEmail->id);
@@ -41,7 +45,7 @@ class ViewSendEmail extends ViewRecord
         $previousSSendEmail = null;
         $nextSSendEmail = null;
         if ($currentSendEmail->send_date !== null) {
-            $previousSSendEmail = SendEmail::whereNotNull('send_date')
+            $previousSSendEmail = $this->filteredNavigationQuery()->whereNotNull('send_date')
                 ->where(function ($query) use ($currentSendEmail) {
                     $query->where('send_date', '<', $currentSendEmail->send_date)
                         ->orWhere(function ($q) use ($currentSendEmail) {
@@ -50,7 +54,7 @@ class ViewSendEmail extends ViewRecord
                         });
                 })
                 ->orderBy('send_date', 'desc')->orderBy('id', 'desc')->first();
-            $nextSSendEmail = SendEmail::whereNotNull('send_date')
+            $nextSSendEmail = $this->filteredNavigationQuery()->whereNotNull('send_date')
                 ->where(function ($query) use ($currentSendEmail) {
                     $query->where('send_date', '>', $currentSendEmail->send_date)
                         ->orWhere(function ($q) use ($currentSendEmail) {
@@ -120,7 +124,8 @@ class ViewSendEmail extends ViewRecord
                                     ])
                                 )
                                 ->setPaper('A4', 'portrait')
-                                ->stream();
+                                // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                ->output();
                             }, "Pec da inviare_{$record->id}.pdf");
                     }),
                 Actions\EditAction::make(),

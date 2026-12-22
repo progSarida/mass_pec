@@ -12,6 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use App\Filament\Support\SearchLabel;
 
 class SignatureResource extends Resource
 {
@@ -49,7 +50,7 @@ class SignatureResource extends Resource
             ->defaultSort('position', 'asc')
             ->columns([
                 Tables\Columns\TextColumn::make('position')->label('Posizione'),
-                Tables\Columns\TextColumn::make('description')->label('🔍 Descrizione')
+                Tables\Columns\TextColumn::make('description')->label(SearchLabel::make('Descrizione'))
                     ->searchable(),
                 Tables\Columns\TextColumn::make('text')->label('Testo')
                     ->formatStateUsing(fn (string $state): string => strip_tags($state))

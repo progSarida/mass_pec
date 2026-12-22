@@ -33,6 +33,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
+use App\Filament\Support\SearchLabel;
 
 class RecipientResource extends Resource
 {
@@ -417,7 +418,7 @@ class RecipientResource extends Resource
             ->searchPlaceholder('Cerca descrizione (* per email)')
             ->columns([
                 TextColumn::make('description')
-                    ->label('🔍 Descrizione')
+                    ->label(SearchLabel::make('Descrizione'))
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         $search = trim($search);
 
@@ -566,7 +567,8 @@ class RecipientResource extends Resource
                                         'isFontSubsettingEnabled' => true, // Ottimizza i font
                                     ]);
 
-                                    echo $pdf->stream();
+                                    // echo $pdf->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                    echo $pdf->output();
                                 }, $fileName);
                         }),
                     Tables\Actions\ExportBulkAction::make('esporta')

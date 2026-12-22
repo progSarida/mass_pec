@@ -39,6 +39,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Filament\Support\SearchLabel;
 
 class ShipmentResource extends Resource
 {
@@ -195,7 +196,7 @@ class ShipmentResource extends Resource
                     ->label('Provincia')
                     ->sortable(),
                 TextColumn::make('description')
-                    ->label('🔍 Descrizione')
+                    ->label(SearchLabel::make('Descrizione'))
                     ->searchable()
                     ->limit(30)
                     ->tooltip(fn ($record) => $record->description),
@@ -494,7 +495,8 @@ class ShipmentResource extends Resource
                                         'isFontSubsettingEnabled' => true, // Ottimizza i font
                                     ]);
 
-                                    echo $pdf->stream();
+                                    // echo $pdf->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                    echo $pdf->output();
                                 }, $fileName);
                         }),
                 ]),

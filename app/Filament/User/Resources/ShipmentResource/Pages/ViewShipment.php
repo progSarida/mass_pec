@@ -9,9 +9,13 @@ use Filament\Actions;
 use Filament\Forms\Components\Placeholder;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
+use App\Filament\Support\ScrollsFilteredNavigation;
 
 class ViewShipment extends ViewRecord
 {
+    // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = ShipmentResource::class;
 
     public function getTitle(): string | Htmlable
@@ -23,12 +27,10 @@ class ViewShipment extends ViewRecord
     protected function getHeaderActions(): array
     {
         $currentShipment = $this->record;
-        $previousCShipment = Shipment::where('created_at', '<=', $currentShipment->created_at)->where('id', '!=', $currentShipment->id)
+        $previousCShipment = $this->filteredNavigationQuery()->where('created_at', '<=', $currentShipment->created_at)->where('id', '!=', $currentShipment->id)
                                 ->orderBy('created_at', 'desc')->orderBy('id', 'desc')->first();
-        $nextCShipment = Shipment::where('created_at', '>=', $currentShipment->created_at)->where('id', '!=', $currentShipment->id)
+        $nextCShipment = $this->filteredNavigationQuery()->where('created_at', '>=', $currentShipment->created_at)->where('id', '!=', $currentShipment->id)
                                 ->orderBy('created_at', 'asc')->orderBy('id', 'asc')->first();
-        $previousIRegistry = Shipment::where('id', $currentShipment->flow_type)->orderBy('id', 'desc')->first();
-        $nextIRegistry = Shipment::where('id', $currentShipment->flow_type)->orderBy('id', 'asc')->first();
         return [
             Actions\Action::make('back')
                 ->label('Indietro')

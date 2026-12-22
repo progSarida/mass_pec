@@ -44,7 +44,8 @@ class ViewManualInsert extends ViewRecord
                                     ])
                                 )
                                 ->setPaper('A4', 'portrait')
-                                ->stream();
+                                // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                ->output();
                             }, "Inserimento manuale_{$record->id}.pdf");
                     }),
                 Actions\EditAction::make(),

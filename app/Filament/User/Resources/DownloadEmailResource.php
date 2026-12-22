@@ -35,6 +35,7 @@ use App\Filament\User\Resources\DownloadEmailResource\Pages;
 use Filament\Forms\Components\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use App\Filament\Support\SearchLabel;
 
 class DownloadEmailResource extends Resource
 {
@@ -319,7 +320,7 @@ class DownloadEmailResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('sender_id') // Puntiamo a una colonna che esiste sempre sul modello DownloadEmail
-                    ->label('🔍 Mittente')
+                    ->label(SearchLabel::make('Mittente'))
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->where(function ($q) use ($search) {
                             $q->where('from', 'like', "%{$search}%")
@@ -338,12 +339,12 @@ class DownloadEmailResource extends Resource
                     ->tooltip(fn ($record) => $record->from . ($record->sender?->adminType?->name ? " ({$record->sender?->adminType?->name})" : '')),
 
                 TextColumn::make('from')
-                    ->label('🔍 Indirizzo mittente')
+                    ->label(SearchLabel::make('Indirizzo mittente'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('subject')
-                    ->label('🔍 Oggetto')
+                    ->label(SearchLabel::make('Oggetto'))
                     ->searchable()
                     ->limit(30)
                     ->tooltip(fn ($record) => $record->subject),

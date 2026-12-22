@@ -162,7 +162,8 @@ class ParentChildLinkRelationManager extends RelationManager
                                 ])
                             )
                             ->setPaper('A4', 'portrait')
-                            ->stream();
+                            // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                            ->output();
                         }, "Collegamenti_Protocollo_{$owner->protocol_number}.pdf");
                     }),
                 Tables\Actions\Action::make('attach')

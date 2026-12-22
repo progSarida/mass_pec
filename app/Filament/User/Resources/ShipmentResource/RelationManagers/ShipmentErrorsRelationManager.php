@@ -116,7 +116,8 @@ class ShipmentErrorsRelationManager extends RelationManager
                                     ])
                                 )
                                     ->setPaper('A4', 'landscape')
-                                    ->stream();
+                                    // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                    ->output();
                             }, "Errori spedizione_$shipment->id.pdf");
                 }),
             ])

@@ -491,7 +491,8 @@ class EmailSendResource extends Resource
                                         'isFontSubsettingEnabled' => true, // Ottimizza i font
                                     ]);
 
-                                    echo $pdf->stream();
+                                    // echo $pdf->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                    echo $pdf->output();
                                 }, $fileName);
                         }),
                 ]),

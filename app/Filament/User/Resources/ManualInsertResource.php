@@ -27,6 +27,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
+use App\Filament\Support\SearchLabel;
 // use Illuminate\Database\Eloquent\Builder;
 // use Illuminate\Database\Eloquent\SoftDeletingScope;
 
@@ -440,7 +441,7 @@ class ManualInsertResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('receivers')
-                    ->label('🔍 Destinatari')
+                    ->label(SearchLabel::make('Destinatari'))
                     ->state(function ($record) {
                         $count = is_array($record->receivers) ? count($record->receivers) : 0;
                         if ($count === 0) return '';
@@ -464,7 +465,7 @@ class ManualInsertResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('senders')
-                    ->label('🔍 Mittenti')
+                    ->label(SearchLabel::make('Mittenti'))
                     ->state(function ($record) {
                         $count = is_array($record->senders) ? count($record->senders) : 0;
                         if ($count === 0) return '';
@@ -498,7 +499,7 @@ class ManualInsertResource extends Resource
                     }),
 
                 Tables\Columns\TextColumn::make('interested_parties')
-                    ->label('🔍 Parti Interessate')
+                    ->label(SearchLabel::make('Parti Interessate'))
                     ->state(function ($record) {
                         $count = is_array($record->interested_parties) ? count($record->interested_parties) : 0;
                         if ($count === 0) return '';

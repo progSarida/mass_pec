@@ -22,9 +22,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
+use App\Filament\Support\ScrollsFilteredNavigation;
 
 class EditDownloadEmail extends EditRecord
 {
+    // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
+    use ScrollsFilteredNavigation;
+
     protected static string $resource = DownloadEmailResource::class;
 
     public function getTitle(): string | Htmlable
@@ -36,9 +40,9 @@ class EditDownloadEmail extends EditRecord
     protected function getHeaderActions(): array
     {
         $currentDownloadEmail = $this->record;
-        $previousCDownloadEmail = DownloadEmail::where('created_at', '<=', $currentDownloadEmail->created_at)->where('id', '<', $currentDownloadEmail->id)
+        $previousCDownloadEmail = $this->filteredNavigationQuery()->where('created_at', '<=', $currentDownloadEmail->created_at)->where('id', '<', $currentDownloadEmail->id)
                                 ->orderBy('created_at', 'desc')->orderBy('id', 'desc')->first();
-        $nextCDownloadEmail = DownloadEmail::where('created_at', '>=', $currentDownloadEmail->created_at)->where('id', '>', $currentDownloadEmail->id)
+        $nextCDownloadEmail = $this->filteredNavigationQuery()->where('created_at', '>=', $currentDownloadEmail->created_at)->where('id', '>', $currentDownloadEmail->id)
                                 ->orderBy('created_at', 'asc')->orderBy('id', 'asc')->first();
         // $previousRDownloadEmail = DownloadEmail::where('receive_date', '<=', $currentDownloadEmail->receive_date)->where('id', '<', $currentDownloadEmail->id)
         //                         ->orderBy('receive_date', 'desc')->orderBy('id', 'desc')->first();
@@ -48,7 +52,7 @@ class EditDownloadEmail extends EditRecord
         $nextRDownloadEmail = null;
         if (!empty($currentDownloadEmail->receive_date)) {
 
-            $previousRDownloadEmail = DownloadEmail::whereNotNull('receive_date')
+            $previousRDownloadEmail = $this->filteredNavigationQuery()->whereNotNull('receive_date')
                 ->where('receive_date', '<', $currentDownloadEmail->receive_date)
                 ->orWhere(function ($query) use ($currentDownloadEmail) {
                     $query->where('receive_date', $currentDownloadEmail->receive_date)
@@ -56,7 +60,7 @@ class EditDownloadEmail extends EditRecord
                 })
                 ->orderBy('receive_date', 'desc')->orderBy('id', 'desc')->first();
 
-            $nextRDownloadEmail = DownloadEmail::whereNotNull('receive_date')
+            $nextRDownloadEmail = $this->filteredNavigationQuery()->whereNotNull('receive_date')
                 ->where('receive_date', '>', $currentDownloadEmail->receive_date)
                 ->orWhere(function ($query) use ($currentDownloadEmail) {
                     $query->where('receive_date', $currentDownloadEmail->receive_date)
@@ -121,7 +125,8 @@ class EditDownloadEmail extends EditRecord
                                     ])
                                 )
                                 ->setPaper('A4', 'portrait')
-                                ->stream();
+                                // ->stream();   // stream() restituiva la risposta HTTP intera: le intestazioni finivano nel file prima di %PDF
+                                ->output();
                             }, "Pec ricevuta_{$record->id}.pdf");
                     }),
                 Actions\Action::make('register')

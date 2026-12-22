@@ -10,9 +10,13 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Enums\MaxWidth;
 use Illuminate\Support\Facades\Auth;
+use App\Filament\Support\SavesFilteredNavigation;
 
 class ListDownloadEmails extends ListRecords
 {
+    // salva gli ID filtrati per lo scorrimento dalle pagine di dettaglio [Ticket 182, 184]
+    use SavesFilteredNavigation;
+
     protected static string $resource = DownloadEmailResource::class;
 
     protected function getHeaderActions(): array

@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use App\Filament\Support\SearchLabel;
 
 class InMailResource extends Resource
 {
@@ -208,7 +209,7 @@ class InMailResource extends Resource
                 //     ->tooltip(fn ($record) => $record->from),
 
                 TextColumn::make('sender_id')
-                    ->label('🔍 Mittente')
+                    ->label(SearchLabel::make('Mittente'))
                     ->searchable(query: function (Builder $query, string $search): Builder {
                         return $query->where(function ($q) use ($search) {
                             $q->where('from', 'like', "%{$search}%")
@@ -227,7 +228,7 @@ class InMailResource extends Resource
                     ->tooltip(fn ($record) => $record->from),
 
                 TextColumn::make('subject')
-                    ->label('🔍 Oggetto')
+                    ->label(SearchLabel::make('Oggetto'))
                     ->searchable()
                     ->limit(30)
                     ->tooltip(fn ($record) => $record->subject),
