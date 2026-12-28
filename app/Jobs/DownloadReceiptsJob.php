@@ -60,8 +60,14 @@ class DownloadReceiptsJob implements ShouldQueue
                         ->whereIn('pec_status', [PecStatus::WAITING, PecStatus::ACCEPTED])                              // elaboro solo i receiver non consegnati
                         ->get();                                                                                        // 
         if ($receivers->isEmpty()) {
-            Log::warning("Nessun destinatario trovato", ['registry_id' => $this->registryId]);
-            $this->notifyError($user, "Nessun destinatario trovato");
+            // Non è un errore: tipicamente il job era stato accodato (con ritardo) quando c'erano ancora ricevute pendenti
+            // e nel frattempo un altro scarico (manuale, automatico post-invio o "scarica email e ricevute") le ha già elaborate
+            Log::info("Nessun destinatario con ricevute pendenti", ['registry_id' => $this->registryId]);
+            \Filament\Notifications\Notification::make()
+                ->title('Ricevute scaricate')
+                ->body("Protocollo {$registry->protocol_number}: nessuna ricevuta pendente, tutti i destinatari hanno già un esito.")
+                ->info()
+                ->sendToDatabase($user);
             return;
         }
 
