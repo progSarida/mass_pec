@@ -70,7 +70,7 @@ class ViewShipment extends ViewRecord
 
                                 $html = '<div class="grid grid-cols-1 md:grid-cols-3 gap-3">';
                                 foreach ($receivers as $receiver) {
-                                    $html .= '<div class="p-3 bg-gray-50 rounded-lg text-sm font-medium text-gray-900">';
+                                    $html .= '<div class="p-3 bg-gray-50 dark:bg-white/5 rounded-lg text-sm font-medium text-gray-950 dark:text-white">';
                                     $html .= e($receiver['address']);
                                     $html .= '</div>';
                                 }

@@ -616,21 +616,21 @@ class CreateShipment extends CreateRecord
                 $officeLabel = $officeNames[$emailModel->office_type_id] ?? 'N/D';
 
                 $emailsHtml .= '
-                <div class="flex items-center gap-3 py-2 border-b border-gray-100 last:border-0">
+                <div class="flex items-center gap-3 py-2 border-b border-gray-100 dark:border-white/5 last:border-0">
                     <input type="checkbox"
                         wire:model.live="' . $field . '"
                         id="' . $checkboxId . '"
                         class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-4 w-4">
                     <label for="' . $checkboxId . '" class="flex flex-col cursor-pointer">
-                        <span class="text-sm font-semibold text-gray-900">' . e($emailModel->email) . '</span>
-                        <span class="text-xs text-gray-500">' . e($emailModel->mail_type->getLabel()) . ' - ' . e($officeLabel) . '</span>
+                        <span class="text-sm font-semibold text-gray-950 dark:text-white">' . e($emailModel->email) . '</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">' . e($emailModel->mail_type->getLabel()) . ' - ' . e($officeLabel) . '</span>
                     </label>
                 </div>';
             }
 
             if ($emailsHtml !== '') {
-                $html .= '<div class="border rounded-xl p-4 bg-white shadow-sm ring-1 ring-gray-200">';
-                $html .= '<div class="mb-2 pb-2 border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-blue-700">' . e($recipient->description) . ' (' . $recipient->city?->province->code . ')' . '</div>';
+                $html .= '<div class="border rounded-xl p-4 bg-white dark:border-white/10 dark:bg-white/5 shadow-sm ring-1 ring-gray-200 dark:ring-white/10">';
+                $html .= '<div class="mb-2 pb-2 border-b border-gray-200 dark:border-white/10 text-xs font-bold uppercase tracking-wider text-gray-950 dark:text-white">' . e($recipient->description) . ' (' . $recipient->city?->province->code . ')' . '</div>';
                 $html .= $emailsHtml;
                 $html .= '</div>';
             }

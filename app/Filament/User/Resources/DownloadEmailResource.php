@@ -72,8 +72,8 @@ class DownloadEmailResource extends Resource
                                 $customClasses = [
                                     'rounded-lg',           // Arrotondamento angoli
                                     'text-center',          // Testo centrato
-                                    "bg-gray-100",          // Colore di sfondo dinamico
-                                    'text-gray-900',        // Assicura che il testo sia leggibile su sfondi chiari
+                                    'bg-gray-100 dark:bg-white/5 dark:border-white/10', // Colore di sfondo dinamico
+                                    'text-gray-950 dark:text-white', // Assicura che il testo sia leggibile su sfondi chiari
                                 ];
 
                                 return [

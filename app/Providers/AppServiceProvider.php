@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Responses\SsoLogoutResponse;
 use Filament\Forms\Components\FileUpload;
 use Filament\Http\Responses\Auth\LogoutResponse;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Config;
@@ -39,6 +41,24 @@ class AppServiceProvider extends ServiceProvider
                     $component->visibility('private');
                 }
             });
+
+        /**
+         * Le tabelle mantengono in sessione filtri, ricerca e ordinamento: si ritrovano
+         * rientrando nell'elenco dal menù o dalle pagine di dettaglio.
+         * Escluse le tabelle dentro le schede (relation manager): lo stato sarebbe condiviso tra
+         * record diversi e una ricerca rimasta attiva potrebbe nascondere delle righe
+         */
+        Table::configureUsing(function (Table $table): void {
+            if ($table->getLivewire() instanceof RelationManager) {
+                return;
+            }
+
+            $table
+                ->persistFiltersInSession()
+                ->persistSearchInSession()
+                ->persistColumnSearchesInSession()
+                ->persistSortInSession();
+        });
 
         /**
          * Mappatura dei nomi abbreviati (alias) per i modelli polimorfici.
