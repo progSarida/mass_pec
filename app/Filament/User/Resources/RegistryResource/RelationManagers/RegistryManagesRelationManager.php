@@ -81,13 +81,13 @@ class RegistryManagesRelationManager extends RelationManager
             ->actions([
                 Tables\Actions\ViewAction::make()
                     ->modalHeading('Dettaglio stato gestione'),
-                Tables\Actions\EditAction::make()
+                Tables\Actions\EditAction::make()->disabledWhenRecordLocked()
                     ->modalHeading('Modifica stato gestione'),
                 // Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()->disabledWhenRecordLocked(),
                 ]),
             ]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources;
 
+use App\Services\RecordLocks;
 use App\Enums\FlowType;
 use App\Filament\User\Resources\ManualInsertResource\Pages;
 // use App\Filament\User\Resources\ManualInsertResource\RelationManagers;
@@ -549,7 +550,8 @@ class ManualInsertResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->before(fn ($records, $action) => RecordLocks::cancelBulkIfLocked($records, $action)),
                 ]),
             ]);
     }

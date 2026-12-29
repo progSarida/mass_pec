@@ -16,9 +16,13 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditEmailSend extends EditRecord
 {
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
+
     protected static string $resource = EmailSendResource::class;
 
     protected function getHeaderActions(): array
@@ -109,6 +113,9 @@ class EditEmailSend extends EditRecord
                                 ->success()
                                 ->duration(5000)
                                 ->send();
+
+                            // Esco dalla modifica: il testo non deve cambiare mentre i messaggi partono [Ticket 333]
+                            $this->redirect(EmailSendResource::getUrl('view', ['record' => $record]));
 
                         } catch (\Exception $e) {
                             Notification::make()

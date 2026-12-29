@@ -9,11 +9,15 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Contracts\Support\Htmlable;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditRecipient extends EditRecord
 {
     // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
     use ScrollsFilteredNavigation;
+
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
 
     protected static string $resource = RecipientResource::class;
 
@@ -44,7 +48,7 @@ class EditRecipient extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousDRecipient) { return $previousDRecipient;})
                 ->action(function () use ($previousDRecipient) {
-                    $this->redirect(RecipientResource::getUrl('edit', ['record' => $previousDRecipient->id]));
+                    $this->redirect(static::editOrViewUrl($previousDRecipient));
                 }),
             Actions\Action::make('next_d_recipient')
                 ->label('Alfabetico succ.')
@@ -52,7 +56,7 @@ class EditRecipient extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextDRecipient) { return $nextDRecipient;})
                 ->action(function () use ($nextDRecipient) {
-                    $this->redirect(RecipientResource::getUrl('edit', ['record' => $nextDRecipient->id]));
+                    $this->redirect(static::editOrViewUrl($nextDRecipient));
                 }),
             // Scorrimento provincia
             Actions\Action::make('previous_p_recipient')
@@ -61,7 +65,7 @@ class EditRecipient extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousPRecipient) { return $previousPRecipient;})
                 ->action(function () use ($previousPRecipient) {
-                    $this->redirect(RecipientResource::getUrl('edit', ['record' => $previousPRecipient->id]));
+                    $this->redirect(static::editOrViewUrl($previousPRecipient));
                 }),
             Actions\Action::make('next_p_recipient')
                 ->label('Succ. provincia')
@@ -69,7 +73,7 @@ class EditRecipient extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextPRecipient) { return $nextPRecipient;})
                 ->action(function () use ($nextPRecipient) {
-                    $this->redirect(RecipientResource::getUrl('edit', ['record' => $nextPRecipient->id]));
+                    $this->redirect(static::editOrViewUrl($nextPRecipient));
                 }),
             // Actions\DeleteAction::make(),
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources;
 
+use App\Services\RecordLocks;
 use App\Enums\MailType;
 use App\Enums\ManageEmailType;
 use App\Filament\User\Resources\EmailReceiveResource\Pages;
@@ -426,11 +427,12 @@ class EmailReceiveResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 // Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()->disabledWhenRecordLocked(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->before(fn ($records, $action) => RecordLocks::cancelBulkIfLocked($records, $action)),
                     Tables\Actions\BulkAction::make('list')
                         ->label('Stampa selezionate')
                         // ->icon('heroicon-m-arrow-down-tray')

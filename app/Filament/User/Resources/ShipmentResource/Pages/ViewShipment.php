@@ -84,7 +84,7 @@ class ViewShipment extends ViewRecord
                     ])
                     ->modalSubmitAction(false)
                     ->modalCancelAction(false),
-                Actions\EditAction::make(),
+                Actions\EditAction::make()->disabledWhenRecordLocked(),
             ])
             ->label('Operazioni')
             ->icon('heroicon-m-ellipsis-vertical')

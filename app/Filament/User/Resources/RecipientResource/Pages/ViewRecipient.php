@@ -74,7 +74,7 @@ class ViewRecipient extends ViewRecord
                 ->action(function () use ($nextPRecipient) {
                     $this->redirect(RecipientResource::getUrl('view', ['record' => $nextPRecipient->id]));
                 }),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()->disabledWhenRecordLocked(),
         ];
     }
 

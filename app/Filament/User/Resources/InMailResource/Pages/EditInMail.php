@@ -20,11 +20,15 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditInMail extends EditRecord
 {
     // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
     use ScrollsFilteredNavigation;
+
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
 
     protected static string $resource = InMailResource::class;
 
@@ -74,7 +78,7 @@ class EditInMail extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousCInMail) { return $previousCInMail;})
                 ->action(function () use ($previousCInMail) {
-                    $this->redirect(InMailResource::getUrl('edit', ['record' => $previousCInMail->id]));
+                    $this->redirect(static::editOrViewUrl($previousCInMail));
                 }),
             Actions\Action::make('next_c_in_mail')
                 ->label('Scarico')
@@ -82,7 +86,7 @@ class EditInMail extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextCInMail) { return $nextCInMail;})
                 ->action(function () use ($nextCInMail) {
-                    $this->redirect(InMailResource::getUrl('edit', ['record' => $nextCInMail->id]));
+                    $this->redirect(static::editOrViewUrl($nextCInMail));
                 }),
             // Scorrimento ricezione
             Actions\Action::make('previous_r_in_mail')
@@ -91,7 +95,7 @@ class EditInMail extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousRInMail) { return $previousRInMail;})
                 ->action(function () use ($previousRInMail) {
-                    $this->redirect(InMailResource::getUrl('edit', ['record' => $previousRInMail->id]));
+                    $this->redirect(static::editOrViewUrl($previousRInMail));
                 }),
             Actions\Action::make('next_r_in_mail')
                 ->label('Ricezione')
@@ -99,7 +103,7 @@ class EditInMail extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextRInMail) { return $nextRInMail;})
                 ->action(function () use ($nextRInMail) {
-                    $this->redirect(InMailResource::getUrl('edit', ['record' => $nextRInMail->id]));
+                    $this->redirect(static::editOrViewUrl($nextRInMail));
                 }),
             Actions\ActionGroup::make([
                 Actions\Action::make('register')

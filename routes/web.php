@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\RecordLockController;
 use App\Http\Controllers\SsoController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Http;
@@ -17,6 +18,8 @@ Route::get('/admin/login', fn() => redirect()->route('sso.login'))->name('filame
 Route::get('/login', fn() => redirect()->route('sso.login'));
 
 // ROTTE DI UTILITA'
+// rilascio del blocco del record alla chiusura della pagina di modifica [Ticket 333]
+Route::post('/record-locks/release', [RecordLockController::class, 'release'])->middleware('auth')->name('record-locks.release');
 // scarico zip degli allegati
 Route::get('/download-zip/{type}/{id}', [AttachmentController::class, 'downloadZip'])->name('attachments.zip')->middleware(['auth']);
 // scarico zip delle ricevute

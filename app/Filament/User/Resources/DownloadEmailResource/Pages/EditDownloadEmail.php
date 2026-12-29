@@ -23,11 +23,15 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditDownloadEmail extends EditRecord
 {
     // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
     use ScrollsFilteredNavigation;
+
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
 
     protected static string $resource = DownloadEmailResource::class;
 
@@ -77,7 +81,7 @@ class EditDownloadEmail extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousCDownloadEmail) { return $previousCDownloadEmail;})
                 ->action(function () use ($previousCDownloadEmail) {
-                    $this->redirect(DownloadEmailResource::getUrl('edit', ['record' => $previousCDownloadEmail->id]));
+                    $this->redirect(static::editOrViewUrl($previousCDownloadEmail));
                 }),
             Actions\Action::make('next_c_in_mail')
                 ->label('Scarico')
@@ -85,7 +89,7 @@ class EditDownloadEmail extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextCDownloadEmail) { return $nextCDownloadEmail;})
                 ->action(function () use ($nextCDownloadEmail) {
-                    $this->redirect(DownloadEmailResource::getUrl('edit', ['record' => $nextCDownloadEmail->id]));
+                    $this->redirect(static::editOrViewUrl($nextCDownloadEmail));
                 }),
             // Scorrimento ricezione
             Actions\Action::make('previous_r_in_mail')
@@ -94,7 +98,7 @@ class EditDownloadEmail extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousRDownloadEmail) { return $previousRDownloadEmail;})
                 ->action(function () use ($previousRDownloadEmail) {
-                    $this->redirect(DownloadEmailResource::getUrl('edit', ['record' => $previousRDownloadEmail->id]));
+                    $this->redirect(static::editOrViewUrl($previousRDownloadEmail));
                 }),
             Actions\Action::make('next_r_in_mail')
                 ->label('Ricezione')
@@ -102,7 +106,7 @@ class EditDownloadEmail extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextRDownloadEmail) { return $nextRDownloadEmail;})
                 ->action(function () use ($nextRDownloadEmail) {
-                    $this->redirect(DownloadEmailResource::getUrl('edit', ['record' => $nextRDownloadEmail->id]));
+                    $this->redirect(static::editOrViewUrl($nextRDownloadEmail));
                 }),
             Actions\ActionGroup::make([
                 Actions\Action::make('print')

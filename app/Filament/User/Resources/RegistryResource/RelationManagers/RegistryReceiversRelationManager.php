@@ -217,7 +217,7 @@ class RegistryReceiversRelationManager extends RelationManager
                 //
             ])
             ->headerActions([
-                Tables\Actions\CreateAction::make()
+                Tables\Actions\CreateAction::make()->disabledWhenRecordLocked()
                     ->modalHeading('Aggiungi Nuovo Destinatario')
                     ->visible(fn() => !$this->getOwnerRecord()->send_date)
                     ->mutateFormDataUsing(function (array $data) {
@@ -233,15 +233,15 @@ class RegistryReceiversRelationManager extends RelationManager
             ->actions([
                 Tables\Actions\ViewAction::make()
                     ->modalHeading('Destinatario'),
-                Tables\Actions\EditAction::make()
+                Tables\Actions\EditAction::make()->disabledWhenRecordLocked()
                     ->modalHeading('Destinatario')
                     ->visible(fn($record) => ($record->pec_status === PecStatus::WAITING 
                             || $record->pec_status === PecStatus::ACCEPTED
                             || $record->anomaly_description) 
                             && !$record->anomaly_managed),
-                Tables\Actions\DeleteAction::make()
+                Tables\Actions\DeleteAction::make()->disabledWhenRecordLocked()
                     ->visible(fn($record) => $record->pec_status === PecStatus::WAITING),
-                Tables\Actions\Action::make('resend')
+                Tables\Actions\Action::make('resend')->disabledWhenRecordLocked()
                     ->label('Reinvia')
                     ->icon('heroicon-c-arrow-right-circle')
                     ->color('warning')
@@ -279,7 +279,8 @@ class RegistryReceiversRelationManager extends RelationManager
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()
+                    Tables\Actions\DeleteBulkAction::make()->disabledWhenRecordLocked()
+                        ->before(fn ($records, $action) => \App\Services\RecordLocks::cancelBulkIfLocked($records, $action))                       // righe aperte in modifica dalla loro pagina [Ticket 333]
                         ->visible(fn () => $this->getOwnerRecord()->checkReceipts()),
                 ]),
             ]);

@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources;
 
+use App\Services\RecordLocks;
 use App\Enums\MailType;
 use App\Enums\RecipientType;
 use App\Filament\Exports\RecipientExporter;
@@ -543,7 +544,8 @@ class RecipientResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->before(fn ($records, $action) => RecordLocks::cancelBulkIfLocked($records, $action)),
                     Tables\Actions\BulkAction::make('list')
                         ->label('Stampa selezionati')
                         // ->icon('heroicon-m-arrow-down-tray')

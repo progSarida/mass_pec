@@ -27,9 +27,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditManualInsert extends EditRecord
 {
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
+
     protected static string $resource = ManualInsertResource::class;
 
     public function getTitle(): string

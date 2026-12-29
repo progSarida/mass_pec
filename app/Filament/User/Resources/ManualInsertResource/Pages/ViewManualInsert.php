@@ -48,7 +48,7 @@ class ViewManualInsert extends ViewRecord
                                 ->output();
                             }, "Inserimento manuale_{$record->id}.pdf");
                     }),
-                Actions\EditAction::make(),
+                Actions\EditAction::make()->disabledWhenRecordLocked(),
             ])
             ->label('Operazioni')
             ->icon('heroicon-m-ellipsis-vertical')

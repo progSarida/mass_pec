@@ -414,7 +414,7 @@ class ShipmentResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 // Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()
+                Tables\Actions\DeleteAction::make()->disabledWhenRecordLocked()
                     ->hidden(fn($record) => $record->no_mails_sended > 0),
                 // Tables\Actions\Action::make('register')
                 //     ->label('Protocolla')

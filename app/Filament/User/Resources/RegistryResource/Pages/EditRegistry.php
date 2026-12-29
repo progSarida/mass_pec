@@ -46,11 +46,15 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use setasign\Fpdi\Fpdi;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditRegistry extends EditRecord
 {
     // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
     use ScrollsFilteredNavigation;
+
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
 
     protected static string $resource = RegistryResource::class;
 
@@ -77,7 +81,7 @@ class EditRegistry extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousNRegistry) { return $previousNRegistry;})
                 ->action(function () use ($previousNRegistry) {
-                    $this->redirect(RegistryResource::getUrl('edit', ['record' => $previousNRegistry->id]));
+                    $this->redirect(static::editOrViewUrl($previousNRegistry));
                 }),
             Actions\Action::make('next_n_registry')
                 ->label('Protocollo')
@@ -85,7 +89,7 @@ class EditRegistry extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextNRegistry) { return $nextNRegistry;})
                 ->action(function () use ($nextNRegistry) {
-                    $this->redirect(RegistryResource::getUrl('edit', ['record' => $nextNRegistry->id]));
+                    $this->redirect(static::editOrViewUrl($nextNRegistry));
                 }),
             // Scorrimento tipo flusso
             Actions\Action::make('previous_i_registry')
@@ -94,7 +98,7 @@ class EditRegistry extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousIRegistry) { return $previousIRegistry;})
                 ->action(function () use ($previousIRegistry) {
-                    $this->redirect(RegistryResource::getUrl('edit', ['record' => $previousIRegistry->id]));
+                    $this->redirect(static::editOrViewUrl($previousIRegistry));
                 }),
             Actions\Action::make('next_i_registry')
                 ->label('Corrispondenza')
@@ -102,7 +106,7 @@ class EditRegistry extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextIRegistry) { return $nextIRegistry;})
                 ->action(function () use ($nextIRegistry) {
-                    $this->redirect(RegistryResource::getUrl('edit', ['record' => $nextIRegistry->id]));
+                    $this->redirect(static::editOrViewUrl($nextIRegistry));
                 }),
             Actions\ActionGroup::make([
                 Actions\Action::make('changeScopeType')

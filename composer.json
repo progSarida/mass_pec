@@ -24,6 +24,7 @@
         "phpoffice/phpspreadsheet": "^5.2",
         "setasign/fpdf": "^1.8",
         "setasign/fpdi": "^2.6",
+        "solution-forest/filament-tree": "^2.1",
         "webklex/php-imap": "^6.2",
         "zbateson/mail-mime-parser": "^4.0"
     },

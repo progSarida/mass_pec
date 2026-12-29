@@ -30,11 +30,15 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Fpdi;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditSendEmail extends EditRecord
 {
     // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
     use ScrollsFilteredNavigation;
+
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
 
     protected static string $resource = SendEmailResource::class;
 
@@ -92,7 +96,7 @@ class EditSendEmail extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousCSendEmail) { return $previousCSendEmail;})
                 ->action(function () use ($previousCSendEmail) {
-                    $this->redirect(SendEmailResource::getUrl('edit', ['record' => $previousCSendEmail->id]));
+                    $this->redirect(static::editOrViewUrl($previousCSendEmail));
                 }),
             Actions\Action::make('next_c_in_mail')
                 ->label('Creazione')
@@ -100,7 +104,7 @@ class EditSendEmail extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextCSendEmail) { return $nextCSendEmail;})
                 ->action(function () use ($nextCSendEmail) {
-                    $this->redirect(SendEmailResource::getUrl('edit', ['record' => $nextCSendEmail->id]));
+                    $this->redirect(static::editOrViewUrl($nextCSendEmail));
                 }),
             // Scorrimento invio
             Actions\Action::make('previous_r_in_mail')
@@ -109,7 +113,7 @@ class EditSendEmail extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousSSendEmail) { return $previousSSendEmail;})
                 ->action(function () use ($previousSSendEmail) {
-                    $this->redirect(SendEmailResource::getUrl('edit', ['record' => $previousSSendEmail->id]));
+                    $this->redirect(static::editOrViewUrl($previousSSendEmail));
                 }),
             Actions\Action::make('next_r_in_mail')
                 ->label('Invio')
@@ -117,7 +121,7 @@ class EditSendEmail extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextSSendEmail) { return $nextSSendEmail;})
                 ->action(function () use ($nextSSendEmail) {
-                    $this->redirect(SendEmailResource::getUrl('edit', ['record' => $nextSSendEmail->id]));
+                    $this->redirect(static::editOrViewUrl($nextSSendEmail));
                 }),
             Actions\ActionGroup::make([
                 Action::make('uploadFile')

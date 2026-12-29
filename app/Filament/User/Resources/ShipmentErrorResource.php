@@ -2,6 +2,7 @@
 
 namespace App\Filament\User\Resources;
 
+use App\Services\RecordLocks;
 use App\Filament\User\Resources\ShipmentErrorResource\Pages;
 use App\Filament\User\Resources\ShipmentErrorResource\RelationManagers;
 use App\Models\ShipmentError;
@@ -42,11 +43,12 @@ class ShipmentErrorResource extends Resource
                 //
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()->disabledWhenRecordLocked(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->before(fn ($records, $action) => RecordLocks::cancelBulkIfLocked($records, $action)),
                 ]),
             ]);
     }

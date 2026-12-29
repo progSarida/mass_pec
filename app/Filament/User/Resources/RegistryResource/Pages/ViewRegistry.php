@@ -98,7 +98,7 @@ class ViewRegistry extends ViewRecord
                                 ->output();
                             }, "{$record->protocol_number}_contenuto_protocollo.pdf");
                     }),
-                Actions\EditAction::make()
+                Actions\EditAction::make()->disabledWhenRecordLocked()
                     ->label('Gestisci'),
             ])
             ->label('Operazioni')

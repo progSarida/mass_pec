@@ -128,7 +128,7 @@ class ViewSendEmail extends ViewRecord
                                 ->output();
                             }, "Pec da inviare_{$record->id}.pdf");
                     }),
-                Actions\EditAction::make(),
+                Actions\EditAction::make()->disabledWhenRecordLocked(),
             ])
             ->label('Operazioni')
             ->icon('heroicon-m-ellipsis-vertical')

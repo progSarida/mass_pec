@@ -9,6 +9,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
+use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationGroup;
 use Filament\Pages;
 use Filament\Panel;
@@ -77,11 +78,23 @@ class UserPanelProvider extends PanelProvider
                 PanelsRenderHook::TOPBAR_END,
                 fn (): string => view('filament.topbar.ticket-button')->render()
             )
+            // Pagine compatte: caratteri e spaziature ridotti [Ticket 271]
+            ->renderHook(
+                PanelsRenderHook::STYLES_AFTER,
+                fn (): string => view('filament.styles.compact-table')->render()
+            )
             // Campo di ricerca più largo nell'elenco Interlocutori (placeholder lungo)
             ->renderHook(
                 TablesRenderHook::TOOLBAR_SEARCH_BEFORE,
                 fn (): string => '<style>@media (min-width: 640px) { .fi-ta-search-field { width: 20rem; } }</style>',
                 scopes: ListRecipients::class,
+            )
+            // Menù ad albero [Ticket 301]: la navigazione di Filament resta vuota e la barra laterale mostra
+            // l'albero di 'Organizza menù' (menu_nodes)
+            ->navigation(fn (NavigationBuilder $builder): NavigationBuilder => $builder)
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_END,
+                fn (): string => view('filament.navigation.menu-tree')->render()
             )
             ->userMenuItems([
                 MenuItem::make()

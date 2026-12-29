@@ -166,7 +166,7 @@ class ParentChildLinkRelationManager extends RelationManager
                             ->output();
                         }, "Collegamenti_Protocollo_{$owner->protocol_number}.pdf");
                     }),
-                Tables\Actions\Action::make('attach')
+                Tables\Actions\Action::make('attach')->disabledWhenRecordLocked()
                     ->label('Collega')
                     ->modalHeading('Crea collegamento tra voci protocollo')
                     ->modalDescription('Seleziona la voce del protocollo precedente a cui fa riferimento quella corrente e il tipo di collegamento che le lega')
@@ -253,7 +253,8 @@ class ParentChildLinkRelationManager extends RelationManager
                     })
                     ->openUrlInNewTab(true),
 
-                Tables\Actions\Action::make('detach')
+                Tables\Actions\Action::make('detach')->disabledWhenRecordLocked()
+                    ->hidden(fn ($livewire) => $livewire->isReadOnly())                                 // come 'Collega': solo dalla modifica [Ticket 333]
                     ->label('Rimuovi')
                     ->color('danger')
                     ->icon('heroicon-o-trash')

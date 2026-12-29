@@ -92,7 +92,7 @@ class ViewInMail extends ViewRecord
                 ->action(function () use ($nextRInMail) {
                     $this->redirect(InMailResource::getUrl('view', ['record' => $nextRInMail->id]));
                 }),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()->disabledWhenRecordLocked(),
         ];
     }
 }

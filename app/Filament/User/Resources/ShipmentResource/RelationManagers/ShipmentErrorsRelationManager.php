@@ -123,12 +123,13 @@ class ShipmentErrorsRelationManager extends RelationManager
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()->disabledWhenRecordLocked(),
+                Tables\Actions\DeleteAction::make()->disabledWhenRecordLocked(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()->disabledWhenRecordLocked()
+                        ->before(fn ($records, $action) => \App\Services\RecordLocks::cancelBulkIfLocked($records, $action)),                       // righe aperte in modifica dalla loro pagina [Ticket 333]
                 ]),
             ]);
     }

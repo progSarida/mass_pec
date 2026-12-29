@@ -123,7 +123,7 @@ class ViewDownloadEmail extends ViewRecord
                                 ->output();
                             }, "Pec ricevuta_{$record->id}.pdf");
                     }),
-                Actions\EditAction::make(),
+                Actions\EditAction::make()->disabledWhenRecordLocked(),
             ])
             ->label('Operazioni')
             ->icon('heroicon-m-ellipsis-vertical')

@@ -17,7 +17,7 @@ class ViewSignature extends ViewRecord
                 ->label('Indietro')
                 ->url($this->getResource()::getUrl('index'))
                 ->color('gray'),
-            Actions\EditAction::make(),
+            Actions\EditAction::make()->disabledWhenRecordLocked(),
         ];
     }
 }

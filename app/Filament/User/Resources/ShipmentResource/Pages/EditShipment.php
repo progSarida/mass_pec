@@ -28,11 +28,15 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use setasign\Fpdi\Fpdi;
 use ZipArchive;
 use App\Filament\Support\ScrollsFilteredNavigation;
+use App\Filament\Support\LocksRecordWhileEditing;
 
 class EditShipment extends EditRecord
 {
     // scorrimento prec./succ. limitato all'elenco filtrato [Ticket 182, 184]
     use ScrollsFilteredNavigation;
+
+    // blocca il record mentre è in modifica [Ticket 333]
+    use LocksRecordWhileEditing;
 
     protected static string $resource = ShipmentResource::class;
 
@@ -91,7 +95,7 @@ class EditShipment extends EditRecord
                 ->icon('heroicon-o-arrow-left-circle')
                 ->visible(function () use ($previousCShipment) { return $previousCShipment;})
                 ->action(function () use ($previousCShipment) {
-                    $this->redirect(ShipmentResource::getUrl('edit', ['record' => $previousCShipment->id]));
+                    $this->redirect(static::editOrViewUrl($previousCShipment));
                 }),
             Actions\Action::make('next_c_shipment')
                 ->label('Successivo')
@@ -99,7 +103,7 @@ class EditShipment extends EditRecord
                 ->icon('heroicon-o-arrow-right-circle')
                 ->visible(function () use ($nextCShipment) { return $nextCShipment;})
                 ->action(function () use ($nextCShipment) {
-                    $this->redirect(ShipmentResource::getUrl('edit', ['record' => $nextCShipment->id]));
+                    $this->redirect(static::editOrViewUrl($nextCShipment));
                 }),
             Actions\ActionGroup::make([
                 Actions\Action::make('receivers')
@@ -155,6 +159,9 @@ class EditShipment extends EditRecord
                             ->body('Il processo di invio è stato preso in carico dal sistema.')
                             ->info()
                             ->send();
+
+                        // Esco dalla modifica: il testo non deve cambiare mentre i messaggi partono [Ticket 333]
+                        $this->redirect(ShipmentResource::getUrl('view', ['record' => $record]));
                     })
                     // Opzionale: nascondi il tasto se la spedizione è già stata inviata
                     ->hidden(fn ($record) => $record->send_date !== null),

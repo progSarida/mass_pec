@@ -480,7 +480,7 @@ class SendEmailResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 // Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()->disabledWhenRecordLocked(),
                 // Tables\Actions\Action::make('register')
                 //     ->label('Protocolla')
                 //     ->icon('fluentui-pen-20-o')
